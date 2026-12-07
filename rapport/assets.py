@@ -121,7 +121,15 @@ open(f"{ICI}/t_rsi.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
 
 LIVE = os.path.join(ICI, "..", "live", "etat_direct.json")
 if os.path.exists(LIVE):
-    L = json.load(open(LIVE))
+    TOUT = json.load(open(LIVE))
+    # Dates d'arrêt figées : le robot continue d'écrire dans live/, le rapport ne doit pas bouger avec lui.
+    def jusqua(fin):
+        e = dict(TOUT)
+        e["histo"] = [x for x in TOUT["histo"] if x["t"] <= fin]
+        e["decisions"] = [x for x in TOUT["decisions"] if x["execute_le"] <= fin]
+        e["prix"] = e["histo"][-1]["prix"]
+        return e
+    L = jusqua("2026-11-25T00:33:06+00:00")        # section « deux semaines en direct »
     h = pd.DataFrame(L["histo"]); h["t"] = pd.to_datetime(h["t"])
     fig, ax = plt.subplots(figsize=(6.4, 2.6))
     ax.plot(h.t, h.valeur, color="#E6007A", lw=1.6, label="agents")
@@ -146,4 +154,47 @@ if os.path.exists(LIVE):
              n_achat=sum(d["signal"] == "ACHAT" for d in L["decisions"]))
     json.dump(D, open(f"{ICI}/direct.json", "w"))
     print("direct", D)
+# --- bilan du premier mois en direct
+M = jusqua("2026-12-07T07:48")
+h = pd.DataFrame(M["histo"]); h["t"] = pd.to_datetime(h["t"])
+fig, (ax, bx) = plt.subplots(2, 1, figsize=(6.4, 4.0), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
+ax.plot(h.t, h.valeur, color="#E6007A", lw=1.6, label="agents")
+ax.plot(h.t, h.bh, color="#2F6FB5", lw=1.1, label="Buy and Hold")
+ax.axvline(pd.Timestamp("2026-11-25T13:00", tz="UTC"), color="#555", lw=.8, ls="--")
+ax.text(pd.Timestamp("2026-11-25T20:00", tz="UTC"), 9600, "version 2", fontsize=7, color="#555")
+ax.set_ylabel("Valeur ($)"); ax.legend(frameon=False, fontsize=8, loc="lower left")
+bx.plot(h.t, h.prix, color="#555", lw=1.1); bx.set_ylabel("DOT ($)"); bx.tick_params(axis="x", labelsize=7)
+bx.xaxis.set_major_locator(matplotlib.dates.DayLocator(interval=5)); bx.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%d/%m"))
+fig.tight_layout(); fig.savefig(f"{F}/direct_mois.pdf"); plt.close(fig)
+
+def fr(x, d=1): return f"{x:.{d}f}".replace(".", ",")
+der = h.iloc[-1]
+t = "\\begin{tabular}{lrrr}\\toprule\n & Départ & 7 décembre & Variation \\\\\\midrule\n"
+t += f"Agents (\\$) & {n0(10000)} & {n0(der.valeur)} & {pc(der.valeur/1e4-1)} \\\\\n"
+t += f"Buy and Hold (\\$) & {n0(10000)} & {n0(der.bh)} & {pc(der.bh/1e4-1)} \\\\\n"
+t += f"Prix du DOT (\\$) & {fr(M['prix_depart'],3)} & {fr(der.prix,3)} & {pc(der.prix/M['prix_depart']-1)} \\\\\n"
+open(f"{ICI}/t_bilan.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+
+cl = {d["jour"]: d["cloture"] for d in M["decisions"]}
+couples = [(d["mu"], np.log(cl[k] / d["cloture"])) for d in M["decisions"]
+           if (k := str((pd.Timestamp(d["jour"]) + pd.Timedelta(days=5)).date())) in cl]
+mu, y = map(np.array, zip(*couples))
+base = pd.read_csv(f"{OUT}/base_donnees_preparee.csv")
+moy = base.loc[base.split == "train", "target"].mean()
+t = "\\begin{tabular}{lrrr}\\toprule\nPrévision & MAE & RMSE & Bon sens \\\\\\midrule\n"
+for nom, p_ in (("LSTM", mu), ("Prévision nulle", np.zeros_like(y)), ("Moyenne du train", np.full_like(y, moy))):
+    sens = "--" if nom == "Prévision nulle" else f"{(np.sign(p_) == np.sign(y)).sum()} sur {len(y)}"
+    t += f"{nom} & {fr(abs(p_-y).mean(),4)} & {fr(np.sqrt(((p_-y)**2).mean()),4)} & {sens} \\\\\n"
+open(f"{ICI}/t_prev_direct.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+
+G = {(g["ensemble"], g["filtre"], g["coupe_circuit"]): g for g in V2["grille"]}
+t = "\\begin{tabular}{llrr}\\toprule\nFiltre & Coupe-circuit & Validation & Test \\\\\\midrule\n"
+for filtre in ("aucun", "MM20"):
+    for cc in ("définitif (v1)", "réarmé après 10 j", "aucun"):
+        t += f"{filtre} & {cc} & {pc(G[('val',filtre,cc)]['rendement'])} & {pc(G[('test',filtre,cc)]['rendement'])} \\\\\n"
+open(f"{ICI}/t_grille.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+
+delais = [(pd.Timestamp(d["execute_le"]) - (pd.Timestamp(d["jour"], tz="UTC") + pd.Timedelta(days=1))).total_seconds() / 3600
+          for d in M["decisions"][1:]]
+print("bilan", len(M["decisions"]), len(y), (y < 0).sum(), (mu > 0).sum(), np.median(delais), max(delais))
 print("v2 ok")

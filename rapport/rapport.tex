@@ -22,6 +22,7 @@
 \setlist{itemsep=2pt,topsep=4pt}
 \renewcommand{\arraystretch}{1.15}
 \setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
 \graphicspath{{figs/}}
 
 \newcommand{\dollar}{\,\$}
@@ -56,14 +57,14 @@
 {\large Tayeb Abboud}\\[.4cm]
 ENSA Tétouan, filière GSTR 2\\[.4cm]
 Enseignant : C.\ Okar\\[.4cm]
-Novembre 2026\\[3cm]
+Décembre 2026\\[3cm]
 \begin{minipage}{.8\textwidth}\small\centering
 Tout ce qui suit est de la simulation : aucun ordre n'a été passé sur un vrai marché et aucun argent réel n'est en jeu.
 Le code, les données et le tableau de bord sont dans le dépôt \texttt{github.com/04MDLR80/POLKADOT\_Agent}.
 \end{minipage}
 \end{titlepage}
 
-\tableofcontents
+{\setlength{\parskip}{0pt}\small\tableofcontents}
 \newpage
 
 % ------------------------------------------------------------------ 1
@@ -93,6 +94,8 @@ $-75{,}3\,\%$. Mais nos réseaux ne prévoient pas mieux qu'une prévision naïv
 risque (section~\ref{sec:resultats}).
 \item Un tableau de bord Streamlit et des agents qui tournent seuls tous les jours sur GitHub (section~\ref{sec:direct}).
 \item Après deux semaines en direct, un diagnostic du modèle et une version 2 des agents (section~\ref{sec:v2}).
+\item Un bilan après un mois en direct : les agents perdent beaucoup moins que le marché, mais le réseau s'est trompé de sens
+la plupart du temps (section~\ref{sec:mois}).
 \end{itemize}
 
 \begin{figure}[H]\centering
@@ -251,6 +254,7 @@ Le seuil de vente est le 40\textsuperscript{e} centile des prévisions de valida
 d'achat évite d'agir quand les cinq réseaux se contredisent.
 \item \textbf{Agent de risque.} Il peut modifier ou refuser l'ordre : exposition maximale de 80\,\% du portefeuille, stop-loss à $-10\,\%$ du prix d'entrée,
 ordre minimal de 50\dollar{}, et coupe-circuit qui interdit tout achat quand la valeur du portefeuille descend sous 85\,\% du capital initial.
+Le stop-loss n'est contrôlé qu'une fois par jour, au moment de la décision : la perte réelle peut donc dépasser 10\,\%.
 \item \textbf{Agent d'exécution.} Il passe l'ordre au prix d'ouverture du lendemain, avec 0,26\,\% de frais et 0,05\,\% de glissement,
 et met à jour la trésorerie et la position.
 \end{enumerate}
@@ -345,12 +349,13 @@ $-10{,}9\,\%$ serait du sur-ajustement sur le test.
 \section{Du backtest à la simulation en direct}\label{sec:direct}
 
 Une fois le backtest terminé, nous avons voulu voir les agents travailler en vrai. Le modèle entraîné est sauvegardé (\texttt{modele\_live.npz}) et rechargé
-par un programme qui lit le prix du DOT/USD sur l'API publique de Kraken, sans compte ni clé. Les agents prennent une décision par jour, juste après la
-clôture de 00:00 UTC, car le modèle a été entraîné sur des bougies quotidiennes. Le prix est lu plus souvent pour valoriser le portefeuille.
+par un programme qui lit le prix du DOT/USD sur l'API publique de Kraken, sans compte ni clé. Les agents prennent une décision par jour, sur la dernière
+bougie clôturée à 00\,h\,00 UTC, car le modèle a été entraîné sur des bougies quotidiennes. Le prix est lu plus souvent pour valoriser le portefeuille.
 
-Pour que tout tourne sans intervention, un workflow GitHub Actions se lance à 00:05 UTC puis toutes les quatre heures. Il récupère les prix, fait décider les
+Pour que tout tourne sans intervention, un workflow GitHub Actions se lance à 00\,h\,05 UTC puis toutes les quatre heures. Il récupère les prix, fait décider les
 agents s'il y a une nouvelle bougie clôturée, ajoute les blocs au registre et enregistre l'état dans le dépôt. Le tableau de bord Streamlit lit cet état et
-se met à jour à chaque enregistrement. Au premier passage, le 7 novembre 2026, les agents ont prévu $-0{,}93\,\%$ sur cinq jours à partir de la dernière
+se met à jour à chaque enregistrement. L'heure prévue n'est pas toujours tenue : GitHub lance les tâches planifiées quand il a
+de la place, parfois avec plusieurs heures de retard (section~\ref{sec:mois}). Au premier passage, le 7 novembre 2026, les agents ont prévu $-0{,}93\,\%$ sur cinq jours à partir de la dernière
 clôture et sont restés en dollars. La section suivante raconte les deux semaines qui ont suivi.
 
 % ------------------------------------------------------------------ 10
@@ -381,7 +386,8 @@ sur cinq jours, alors que le prix ne faisait que baisser. Ensuite, une fois déc
 Le niveau du prix n'y est pour rien. Toutes nos variables sont des rendements ou des rapports (amplitude relative, écart à la moyenne, RSI) :
 pour le réseau, un DOT à 0,65\dollar{} ressemble à un DOT à 6,50\dollar{}. C'est le type de situation qui pose problème. Le tableau~\ref{tab:rsi}
 regroupe toutes les prévisions du backtest par zone de RSI. Quand le DOT est très survendu, le modèle prévoit en moyenne un rebond et donne un
-signal d'achat 39\,\% du temps, contre 6 à 12\,\% dans les zones intermédiaires. Sur l'historique, ce pari n'était pas absurde : en moyenne, ces
+signal d'achat 39\,\% du temps, contre 6 à 12\,\% dans les zones intermédiaires. Il achète encore plus souvent à l'autre extrémité,
+quand le DOT est très acheté (54\,\%). Nous nous concentrons ici sur la survente, parce que c'est le cas d'une chute comme celle de novembre. Sur l'historique, ce pari n'était pas absurde : en moyenne, ces
 jours-là ont bien été suivis d'une hausse. Mais ce n'est qu'une moyenne. Dans une chute qui dure, comme en novembre 2026, le rebond ne vient pas, et
 l'agent achète un couteau qui tombe.
 
@@ -403,10 +409,18 @@ Nous avons fait deux changements, sans toucher au réseau :
 valeur du portefeuille à ce moment-là comme nouvelle référence.
 \end{itemize}
 
-Nous avons comparé six combinaisons sur la validation (filtre ou non ; coupe-circuit définitif, réarmé ou absent). Il faut être clair sur ce choix.
+Nous avons comparé six combinaisons sur la validation (filtre ou non ; coupe-circuit définitif, réarmé ou absent), données dans le
+tableau~\ref{tab:grille}. Il faut être clair sur ce choix.
 En rendement pur, la meilleure combinaison sur la validation était le coupe-circuit réarmé sans filtre ($+114{,}5\,\%$) ; elle aurait perdu
 37,9\,\% sur le test. Nous avons retenu le filtre parce qu'il répond au défaut vu en direct, qu'il donne la plus petite perte maximale sur la validation
 ($-13{,}0\,\%$ au lieu de $-16{,}9\,\%$), et que son résultat sur cette période ne dépend pas du réglage du coupe-circuit. Nous n'avons regardé le test qu'après.
+La colonne du test montre d'ailleurs que le filtre avec le coupe-circuit définitif aurait fait mieux ($-15{,}8\,\%$). Nous ne l'avons pas
+repris : ce serait choisir sur le test, et c'est justement le blocage définitif que nous voulions supprimer.
+
+\begin{table}[H]\centering\small
+\input{t_grille.tex}
+\caption{Rendement des six combinaisons.}\label{tab:grille}
+\end{table}
 
 \begin{table}[H]\centering\small
 \input{t_v2.tex}
@@ -428,7 +442,53 @@ La version 2 tourne en direct depuis le 25 novembre, et le changement est inscri
 coupe-circuit a repris où il en était : déclenché le 19 novembre, il se réarme à la décision sur la clôture du 29 novembre, avec 8\,440\dollar{} comme
 nouvelle référence. Le backtest principal de la section~\ref{sec:resultats} reste celui de la version 1 : nous ne l'avons pas réécrit après coup.
 
-% ------------------------------------------------------------------ 10
+% ------------------------------------------------------------------ bilan
+\section{Un mois en direct : bilan au 7 décembre}\label{sec:mois}
+
+La simulation a continué à tourner après le passage à la version 2. Nous arrêtons les comptes au passage du 7 décembre 2026 à 07\,h\,47 UTC,
+soit 31 décisions, une pour chaque clôture du 6 novembre au 6 décembre.
+
+\begin{table}[H]\centering\small
+\input{t_bilan.tex}
+\caption{Un mois de simulation en direct.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\textwidth]{direct_mois.pdf}
+\caption{En haut, valeur des deux portefeuilles ; en bas, prix du DOT.}
+\end{figure}
+
+\subsection{Ce que la version 2 a fait}
+
+Depuis le 25 novembre, elle n'a passé aucun ordre. Le coupe-circuit s'est réarmé comme prévu, puis le filtre de tendance a écarté la plupart
+des signaux d'achat. Le portefeuille est resté à 8\,440\dollar{} pendant que le DOT tombait sous 0,53\dollar{}. C'est le comportement
+voulu, mais il ne prouve pas que la version 2 sait gagner de l'argent : sur l'ensemble de ces douze jours, rester en dollars était le bon choix, et
+nous n'avons pas encore vu comment elle se comporte dans une reprise.
+
+\subsection{Le réseau, jugé sur des données qu'il n'a jamais vues}
+
+Pour 26 des 31 décisions, les cinq jours sont écoulés et on peut comparer la prévision à ce qui s'est passé.
+
+\begin{table}[H]\centering\small
+\input{t_prev_direct.tex}
+\caption{Prévisions à cinq jours faites en direct, comparées aux deux références naïves.}\label{tab:prevdirect}
+\end{table}
+
+Le résultat est mauvais. Le LSTM a prévu une hausse 24 fois sur 26, alors que le prix a baissé 22 fois. Il fait moins bien que les deux
+références. Les fenêtres de cinq jours se chevauchent et un seul mois de chute ne suffit pas à juger un modèle, mais cela va dans le même
+sens que le test : le réseau n'apporte pas de pouvoir prédictif, et ce sont les règles de risque qui limitent les pertes.
+
+\subsection{Deux écarts avec le backtest}
+
+\textbf{Le stop-loss a vendu plus bas que prévu.} L'achat du 10 novembre s'est fait à 0,852\dollar{} et la vente à 0,714\dollar{}, soit
+$-16{,}2\,\%$ au lieu des $-10\,\%$ visés. Le seuil n'est regardé qu'une fois par jour, et le prix peut tomber bien plus bas entre deux passages.
+
+\textbf{Les ordres ne partent pas à l'ouverture.} Le workflow est prévu à 00\,h\,05 UTC, mais le délai médian entre la clôture et la décision a été
+d'environ 6 heures, et il est monté à 18 heures. Pour mesurer l'effet, nous avons recalculé les quatre ordres au prix de clôture, très proche
+de l'ouverture sur un marché continu : le portefeuille aurait fini autour de 8\,300\dollar{} au lieu de 8\,440\dollar{}. Ici le retard a donc
+joué en notre faveur, par hasard. Un système réel aurait besoin d'un déclencheur ponctuel et d'un stop-loss suivi en continu.
+
+% ------------------------------------------------------------------ limites
 \section{Limites et suite}\label{sec:limites}
 
 \begin{itemize}
@@ -440,6 +500,8 @@ donnerait une image plus solide.
 \item \textbf{Un modèle de coûts simple.} Frais et glissement fixes ; pas d'impact sur le prix, pas d'ordres partiels.
 \item \textbf{Une version 2 décidée après avoir vu le direct.} Nous l'avons choisie sur la validation, mais il n'y a qu'une période de validation.
 Seule une évaluation par fenêtres glissantes dirait si le filtre de tendance aide vraiment, ou s'il colle simplement aux deux périodes que nous connaissons.
+\item \textbf{Une exécution en direct imparfaite.} Décisions parfois en retard de plusieurs heures et stop-loss contrôlé une seule fois par
+jour : le direct ne reproduit pas exactement le protocole du backtest.
 \item \textbf{Une blockchain pédagogique.} Une seule machine écrit le registre : il garantit l'intégrité de l'historique, pas la décentralisation.
 \end{itemize}
 
@@ -454,9 +516,10 @@ d'information, un registre vérifiable, un tableau de bord et une simulation en 
 n'est pas grâce à la prévision : c'est le coupe-circuit qui a évité d'acheter une chute de $-75\,\%$. Si nous devions retenir une leçon, ce serait celle-là :
 sur un actif aussi bruité, la gestion du risque compte plus que le modèle, et un bon protocole d'évaluation sert surtout à ne pas se raconter d'histoires.
 
-Les deux semaines en direct nous en ont appris davantage que le backtest. Elles ont montré l'autre face du coupe-circuit, qui figeait l'agent pour toujours,
-et un modèle qui achète les chutes en espérant un rebond. La version 2 corrige ces deux points sans toucher au réseau. Elle fait mieux que le Buy and Hold
-sur la validation comme sur le test, mais son vrai juge sera la suite de la simulation en direct.
+Le direct nous en a appris davantage que le backtest. Les deux premières semaines ont montré l'autre face du coupe-circuit, qui figeait
+l'agent pour toujours, et un modèle qui achète les chutes en espérant un rebond. La version 2 corrige ces deux points sans toucher au réseau.
+Après un mois, les agents ont perdu 15,6\,\% quand le DOT en perdait plus de 40 : c'est une protection, pas un gain, et elle vient des règles
+plus que du modèle. La prochaine étape est de juger la version 2 sur une période où le marché remonte.
 
 \appendix
 \section{Livrables et reproduction}
