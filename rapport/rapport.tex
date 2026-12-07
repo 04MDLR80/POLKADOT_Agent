@@ -60,7 +60,8 @@ Enseignant : C.\ Okar\\[.4cm]
 Décembre 2026\\[3cm]
 \begin{minipage}{.8\textwidth}\small\centering
 Tout ce qui suit est de la simulation : aucun ordre n'a été passé sur un vrai marché et aucun argent réel n'est en jeu.
-Le code, les données et le tableau de bord sont dans le dépôt \texttt{github.com/04MDLR80/POLKADOT\_Agent}.
+Le code, les données et le tableau de bord sont dans le dépôt \texttt{github.com/04MDLR80/POLKADOT\_Agent}.\\
+Tableau de bord en ligne : \url{https://polkadot.streamlit.app}
 \end{minipage}
 \end{titlepage}
 
@@ -252,7 +253,7 @@ Chaque agent a un rôle étroit et ne connaît que ce que lui transmet le préc�
 Le seuil d'achat est le coût d'un aller-retour, $2\times(0{,}26\,\%+0{,}05\,\%)$ : en dessous, un trade perd de l'argent même si la prévision est juste.
 Le seuil de vente est le 40\textsuperscript{e} centile des prévisions de validation, donc fixé sans regarder le test. La deuxième condition
 d'achat évite d'agir quand les cinq réseaux se contredisent.
-\item \textbf{Agent de risque.} Il peut modifier ou refuser l'ordre : exposition maximale de 80\,\% du portefeuille, stop-loss à $-10\,\%$ du prix d'entrée,
+\item \textbf{Agent de risque.} Il vérifie la trésorerie disponible et peut modifier ou refuser l'ordre : exposition maximale de 80\,\% du portefeuille, stop-loss à $-10\,\%$ du prix d'entrée,
 ordre minimal de 50\dollar{}, et coupe-circuit qui interdit tout achat quand la valeur du portefeuille descend sous 85\,\% du capital initial.
 Le stop-loss n'est contrôlé qu'une fois par jour, au moment de la décision : la perte réelle peut donc dépasser 10\,\%.
 \item \textbf{Agent d'exécution.} Il passe l'ordre au prix d'ouverture du lendemain, avec 0,26\,\% de frais et 0,05\,\% de glissement,
@@ -276,7 +277,9 @@ un compteur (nonce) choisi pour que sa propre empreinte commence par trois zéro
 une décision passée, l'empreinte de ce bloc change, donc celle du suivant ne correspond plus, et ainsi de suite jusqu'au bout : la vérification
 détecte l'altération. Le registre de la période de test compte 2\,055 blocs et passe la vérification. Nous avons aussi essayé de le falsifier
 à la main en modifiant des blocs : le contrôle l'a refusé chaque fois. Le fichier \texttt{ledger.json}
-et le script \texttt{verify\_chain.py} permettent à l'enseignant de refaire la vérification.
+et le script \texttt{verify\_chain.py} permettent à l'enseignant de refaire la vérification. Le dépôt est public, il a donc accès au registre en lecture. On y retrouve la date et
+l'heure, l'identifiant de l'agent, la prévision et le signal, l'action et la quantité, la valeur du portefeuille avant et après, ainsi que le
+numéro du bloc et son empreinte.
 
 % ------------------------------------------------------------------ 8
 \section{Résultats}\label{sec:resultats}
@@ -307,6 +310,17 @@ beaucoup de signal à extraire de ces variables.
 \input{t_strategies.tex}
 \caption{Résultats sur le test (513 jours, capital initial 10\,000\dollar{}).}\label{tab:strat}
 \end{table}
+
+La fonction objectif de l'énoncé est le profit net, $V_T-V_0-\text{Coûts}$. Dans notre moteur, les frais et le glissement sont prélevés à chaque
+ordre, donc la valeur finale $V_T$ les a déjà payés : le profit net est $V_T-V_0$, et nous ne retirons pas les coûts une seconde fois.
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\input{t_indicateurs.tex}
+\caption{Profit net, rendement annualisé, frais et réussite. Un trade est réussi quand il se ferme avec un gain ; le Buy and Hold n'en ferme aucun.}\label{tab:indic}
+\end{table}
+
+Aucune stratégie n'est gagnante sur cette période. Les agents LSTM limitent la perte à 1\,813\dollar{} avec un trade réussi sur deux, contre
+7\,531\dollar{} perdus en gardant le DOT.
 
 \begin{figure}[H]\centering
 \includegraphics[width=.92\textwidth]{valeur.pdf}

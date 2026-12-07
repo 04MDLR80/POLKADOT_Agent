@@ -63,6 +63,13 @@ t = "\\begin{tabular}{lrrrrr}\\toprule\nStratégie & Valeur finale (\\$) & Rende
 for n, s in rows: t += f"{n} & {n0(s['valeur_finale'])} & {pc(s['rendement_total'])} & {pc(s['max_drawdown'])} & {('%.2f' % s['sharpe']).replace('.',',').replace('-','$-$')} & {s['n_ordres']} \\\\\n"
 open(f"{ICI}/t_strategies.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
 
+t = "\\begin{tabular}{lrrrrr}\\toprule\nStratégie & Profit net (\\$) & Rendement annualisé & Frais (\\$) & Trades clôturés & Réussite \\\\\\midrule\n"
+for n, s in rows:
+    reussite = "--" if not s["n_trades_clotures"] else f"{s['taux_reussite']*100:.0f}\\,\\%"
+    profit = f"{s['profit_net']:+,.0f}".replace(",", "\\,").replace("-", "$-$")
+    t += f"{n} & {profit} & {pc(s['rendement_annualise'])} & {n0(s['frais_totaux'])} & {s['n_trades_clotures']} & {reussite} \\\\\n"
+open(f"{ICI}/t_indicateurs.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+
 P = met["prevision"]; noms = {"LSTM": "LSTM", "GRU": "GRU", "Naif_zero": "Prévision nulle", "Naif_moyenne_train": "Moyenne du train"}
 t = "\\begin{tabular}{lrrrrrr}\\toprule\n & \\multicolumn{3}{c}{Validation} & \\multicolumn{3}{c}{Test} \\\\\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\nModèle & MAE & RMSE & Direction & MAE & RMSE & Direction \\\\\\midrule\n"
 f4 = lambda x: f"{x:.4f}".replace(".", ","); fp = lambda x: f"{x*100:.0f}\\,\\%"

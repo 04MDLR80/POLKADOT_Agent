@@ -346,12 +346,15 @@ if page == "Résultats":
                 'sans lui, ils perdent 36,9 % au lieu de 18,1 %. Ce n\'est pas la preuve d\'une meilleure prévision.</div>',
                 unsafe_allow_html=True)
     st.markdown("### Comparaison détaillée")
-    aff = s.set_index("strategie")[["valeur_finale", "rendement_total", "max_drawdown", "sharpe", "n_ordres", "frais_totaux", "taux_reussite"]]
-    aff = aff.assign(rendement_total=aff.rendement_total * 100, max_drawdown=aff.max_drawdown * 100, taux_reussite=aff.taux_reussite * 100)
+    aff = s.set_index("strategie")[["valeur_finale", "profit_net", "rendement_total", "rendement_annualise", "max_drawdown", "sharpe", "n_ordres", "frais_totaux", "taux_reussite"]]
+    aff = aff.assign(rendement_total=aff.rendement_total * 100, max_drawdown=aff.max_drawdown * 100, taux_reussite=aff.taux_reussite * 100,
+                     rendement_annualise=aff.rendement_annualise * 100)
     st.dataframe(aff.reset_index(), use_container_width=True, hide_index=True, column_config={
         "strategie": "Stratégie", "valeur_finale": st.column_config.NumberColumn("Valeur finale ($)", format="%.0f"),
         "rendement_total": st.column_config.NumberColumn("Rendement (%)", format="%+.1f"),
         "max_drawdown": st.column_config.NumberColumn("Drawdown max (%)", format="%.1f"),
+        "profit_net": st.column_config.NumberColumn("Profit net ($)", format="%.0f"),
+        "rendement_annualise": st.column_config.NumberColumn("Rendement annualisé (%)", format="%.1f"),
         "sharpe": st.column_config.NumberColumn("Sharpe", format="%.2f"),
         "n_ordres": "Ordres", "frais_totaux": st.column_config.NumberColumn("Frais ($)", format="%.0f"),
         "taux_reussite": st.column_config.NumberColumn("Réussite (%)", format="%.0f")})
