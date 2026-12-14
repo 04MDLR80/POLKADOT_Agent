@@ -84,7 +84,7 @@ for y, v in yr.items():
                        n_jours=int(len(ry) + (1 if y.year == d.index[0].year else 0))))
     prev = v
 summary["par_annee"] = annual
-json.dump(summary, open(f"{OUT}/eda.json", "w"), ensure_ascii=False, indent=1)
+json.dump(summary, open(f"{OUT}/eda.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # ---------- figures ----------
 p = pd.read_csv("outputs/predictions.csv", parse_dates=["date_decision"])

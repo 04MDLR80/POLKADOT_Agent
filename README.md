@@ -6,7 +6,7 @@ quatre agents autonomes, moteur de portefeuille et registre blockchain.
 ## Lancer
 
 ```bash
-python3 main.py data/dot_usd_complet.csv   # LSTM + GRU, agents, simulation, blockchain (~2 min)
+python3 main.py data/dot_usd_complet.csv   # LSTM + GRU, agents, simulation, blockchain (2 à 8 min selon la machine)
 python3 eda.py                             # analyse exploratoire, figures dans outputs/eda/
 python3 build_dashboard.py                 # génère outputs/dashboard.html
 python3 verify_chain.py outputs/ledger.json
@@ -83,8 +83,8 @@ pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-Onglets : Direct (prix Kraken en temps réel, ou rejeu accéléré), Résultats du test, Prévisions, Transactions,
-Blockchain (vérification + téléchargement de `ledger.json`), Données & modèle.
+Pages : Direct (état des agents enregistré par GitHub Actions à partir des prix Kraken, ou rejeu accéléré),
+Résultats, Prévisions, Transactions, Registre (vérification + téléchargement de `ledger.json`), Modèle.
 
 ## Version 2 des agents (25/11/2026)
 

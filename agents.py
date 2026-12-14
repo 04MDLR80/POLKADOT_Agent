@@ -1,7 +1,7 @@
 """Agents autonomes + moteur de simulation financière (tout est virtuel).
 
 Chaîne de décision à chaque jour t (information disponible à la clôture de t) :
-  Agent 1 Prévision  -> rendement attendu de J+1 (moyenne et dispersion de l'ensemble GRU)
+  Agent 1 Prévision  -> rendement attendu à 5 jours (moyenne et dispersion de l'ensemble de réseaux)
   Agent 2 Stratégie  -> signal ACHAT / VENTE / CONSERVATION
   Agent 3 Risque     -> valide, réduit ou bloque l'ordre (plafond d'exposition, stop-loss, coupe-circuit)
   Agent 4 Exécution  -> exécute à l'OUVERTURE de J+1 (frais + glissement), met à jour le portefeuille

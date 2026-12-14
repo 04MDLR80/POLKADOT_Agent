@@ -1,4 +1,4 @@
-"""Pipeline complet : données -> GRU -> agents -> simulation -> blockchain -> métriques.
+"""Pipeline complet : données -> LSTM/GRU -> agents -> simulation -> blockchain -> métriques.
 
 Usage : python3 main.py [chemin_csv]
 Sorties dans outputs/ : base_donnees_preparee.csv, predictions.csv, transactions.csv,
@@ -17,7 +17,7 @@ from data_prep import FEATURES, HORIZON, prepare
 from gru_model import GRURegressor, LSTMRegressor, check_gradient
 
 CSV = sys.argv[1] if len(sys.argv) > 1 else "data/dot_usd_complet.csv"
-SEEDS = range(5)                    # ensemble de 5 GRU (graines différentes)
+SEEDS = range(5)                    # 5 réseaux par famille (graines différentes)
 GRID = [dict(n_hid=4, l2=1e-2), dict(n_hid=8, l2=1e-2), dict(n_hid=8, l2=1e-3)]
 
 np.random.seed(0)
@@ -66,8 +66,9 @@ models, histories = fam[MODEL]["models"], fam[MODEL]["hist"]
 pred_all, sig_all = fam[MODEL]["pred"], fam[MODEL]["sig"]
 
 # Calibration des seuils de l'agent stratégie sur la VALIDATION (jamais sur le test) :
-# achat si la prévision est dans les 30 % les plus hautes de la validation ET couvre les coûts aller-retour,
-# vente si elle tombe sous la médiane basse (40e centile).
+# seuil d'achat = le plus grand des deux : 70e centile des prévisions de validation, ou coût aller-retour
+# (ici c'est le coût aller-retour, 0,62 %, qui l'emporte),
+# vente sous le 40e centile des prévisions de validation.
 cout_ar = 2 * (CONFIG["frais"] + CONFIG["glissement"])
 CONFIG["seuil_achat"] = float(max(np.quantile(pred_all[va], 0.70), cout_ar))
 CONFIG["seuil_vente"] = float(np.quantile(pred_all[va], 0.40))
@@ -204,7 +205,7 @@ summary = dict(
     epoques={k: [len(h) for h in v["hist"]] for k, v in fam.items()},
     prevision=forecast_metrics, strategies=M, ablation=ablation, autre_modele=autre, sensibilite=sensi, blockchain=dict(valide=ok, message=msg, n_blocs=len(ledger.chain)),
     configuration=CONFIG)
-json.dump(summary, open("outputs/metrics.json", "w"), ensure_ascii=False, indent=1)
+json.dump(summary, open("outputs/metrics.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 results = dict(
     summary=summary,
@@ -219,7 +220,7 @@ results = dict(
     transactions=[{k: (v.strftime("%Y-%m-%d") if hasattr(v, "strftime") else v) for k, v in l.items()}
                   for l in sim_agents["log"]],
     ledger=ledger.chain)
-json.dump(results, open("outputs/results.json", "w"), ensure_ascii=False)
+json.dump(results, open("outputs/results.json", "w", encoding="utf-8"), ensure_ascii=False)
 
 print(json.dumps(dict(retenu=best, prevision_test=forecast_metrics["test"],
                       strategies=[{k: m[k] for k in ("strategie", "profit_net", "rendement_total", "max_drawdown", "sharpe", "n_ordres")} for m in M + ablation + [autre]],

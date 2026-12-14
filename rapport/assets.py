@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 
 ICI = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(ICI, "..", "outputs"); F = os.path.join(ICI, "figs")
-res = json.load(open(f"{OUT}/results.json")); met = json.load(open(f"{OUT}/metrics.json"))
+res = json.load(open(f"{OUT}/results.json", encoding="utf-8")); met = json.load(open(f"{OUT}/metrics.json", encoding="utf-8"))
 pred = pd.read_csv(f"{OUT}/predictions.csv", parse_dates=["date_decision"]); tr = pd.read_csv(f"{OUT}/transactions.csv", parse_dates=["date_execution"])
-eda = json.load(open(f"{OUT}/eda/eda.json"))
+eda = json.load(open(f"{OUT}/eda/eda.json", encoding="utf-8"))
 C = {"Agents LSTM": "#E6007A", "Buy and Hold": "#2F6FB5", "Règle technique (MM20)": "#B87800", "Agents GRU": "#7A5CCF",
      "Agents LSTM sans coupe-circuit": "#00907F"}
 plt.rcParams.update({"font.family": "serif", "font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
@@ -61,14 +61,14 @@ rows = [("Agents LSTM (retenu)", S["Agents LSTM"]), ("Agents GRU", S["Agents GRU
         ("Buy and Hold", S["Buy and Hold"]), ("Agents LSTM sans coupe-circuit", S["Agents LSTM sans coupe-circuit"])]
 t = "\\begin{tabular}{lrrrrr}\\toprule\nStratégie & Valeur finale (\\$) & Rendement & Drawdown max & Sharpe & Ordres \\\\\\midrule\n"
 for n, s in rows: t += f"{n} & {n0(s['valeur_finale'])} & {pc(s['rendement_total'])} & {pc(s['max_drawdown'])} & {('%.2f' % s['sharpe']).replace('.',',').replace('-','$-$')} & {s['n_ordres']} \\\\\n"
-open(f"{ICI}/t_strategies.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_strategies.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
 
 t = "\\begin{tabular}{lrrrrr}\\toprule\nStratégie & Profit net (\\$) & Rendement annualisé & Frais (\\$) & Trades clôturés & Réussite \\\\\\midrule\n"
 for n, s in rows:
     reussite = "--" if not s["n_trades_clotures"] else f"{s['taux_reussite']*100:.0f}\\,\\%"
     profit = f"{s['profit_net']:+,.0f}".replace(",", "\\,").replace("-", "$-$")
     t += f"{n} & {profit} & {pc(s['rendement_annualise'])} & {n0(s['frais_totaux'])} & {s['n_trades_clotures']} & {reussite} \\\\\n"
-open(f"{ICI}/t_indicateurs.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_indicateurs.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
 
 P = met["prevision"]; noms = {"LSTM": "LSTM", "GRU": "GRU", "Naif_zero": "Prévision nulle", "Naif_moyenne_train": "Moyenne du train"}
 t = "\\begin{tabular}{lrrrrrr}\\toprule\n & \\multicolumn{3}{c}{Validation} & \\multicolumn{3}{c}{Test} \\\\\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\nModèle & MAE & RMSE & Direction & MAE & RMSE & Direction \\\\\\midrule\n"
@@ -77,32 +77,32 @@ for k in ["LSTM", "GRU", "Naif_zero", "Naif_moyenne_train"]:
     v, te = P["validation"][k], P["test"][k]
     dv = "--" if k == "Naif_zero" else fp(v["direction"]); dt = "--" if k == "Naif_zero" else fp(te["direction"])
     t += f"{noms[k]} & {f4(v['MAE'])} & {f4(v['RMSE'])} & {dv} & {f4(te['MAE'])} & {f4(te['RMSE'])} & {dt} \\\\\n"
-open(f"{ICI}/t_prevision.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_prevision.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
 
 t = "\\begin{tabular}{llrrr}\\toprule\nParamètre & Valeur & Valeur finale (\\$) & Rendement & Drawdown max \\\\\\midrule\n"
 for r in met["sensibilite"]:
     t += f"{r['parametre']} & {str(r['valeur']).replace('%','\\,\\%')} & {n0(r['valeur_finale'])} & {pc(r['rendement_total'])} & {pc(r['max_drawdown'])} \\\\\n"
-open(f"{ICI}/t_sensibilite.tex", "w").write(t.replace("\\% \\%", "\\%") + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_sensibilite.tex", "w", encoding="utf-8").write(t.replace("\\% \\%", "\\%") + "\\bottomrule\\end{tabular}\n")
 
 H = met["recherche_hyperparametres"]
 t = "\\begin{tabular}{lrrr}\\toprule\nFamille & Unités cachées & Pénalité L2 & RMSE de validation \\\\\\midrule\n"
 for fam, L in H.items():
     for r in L: t += f"{fam} & {r['n_hid']} & {str(r['l2']).replace('.',',')} & {f4(r['rmse_val'])} \\\\\n"
-open(f"{ICI}/t_hyper.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_hyper.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
 
 t = "\\begin{tabular}{rrrr}\\toprule\nAnnée & Rendement & Volatilité annualisée & Jours \\\\\\midrule\n"
 for r in eda["par_annee"]: t += f"{r['annee']} & {pc(r['rendement'],0)} & {pc(r['volatilite'],0).replace('+','')} & {r['n_jours']} \\\\\n"
-open(f"{ICI}/t_annees.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_annees.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
 
 t = "\\begin{tabular}{lrrl}\\toprule\nDate d'exécution & Ordre & Prix (\\$) & Motif \\\\\\midrule\n"
 for _, r in tr[tr.action != "RIEN"].iterrows():
     mot = {"achat validé (plafond 80%)": "achat validé", "signal de vente validé": "signal de vente", "stop-loss déclenché": "stop-loss"}.get(r.reason, r.reason)
     t += f"{r.date_execution:%d/%m/%Y} & {r.action.lower()} & {r.fill:.3f}".replace(".", ",") + f" & {mot} \\\\\n"
-open(f"{ICI}/t_ordres.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_ordres.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
 print("ok")
 
 # ------------------------------------------------------------------ version 2 et direct
-V2 = json.load(open(f"{OUT}/v2.json"))
+V2 = json.load(open(f"{OUT}/v2.json", encoding="utf-8"))
 fig, axs = plt.subplots(1, 2, figsize=(6.6, 2.7), sharey=False)
 for ax, (e, titre) in zip(axs, (("val", "Validation (hausse puis rechute)"), ("test", "Test (chute de 75 %)"))):
     for k, col, lab in (("Buy and Hold", "#2F6FB5", "Buy and Hold"), ("v1", "#7A5CCF", "version 1"), ("v2", "#E6007A", "version 2")):
@@ -119,16 +119,16 @@ for e, nom_e in (("val", "Validation"), ("test", "Test")):
         r = V2["resume"][e][k]
         t += f"{nom_e if k == 'v1' else ''} & {nom} & {n0(r['valeur_finale'])} & {pc(r['rendement'])} & {pc(r['drawdown'])} & {r['ordres']} \\\\\n"
     t += "\\addlinespace\n" if e == "val" else ""
-open(f"{ICI}/t_v2.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_v2.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
 
 t = "\\begin{tabular}{lrrrr}\\toprule\nZone de RSI (14 j) & Jours & Rendement prévu & Rendement réel & Signal d'achat \\\\\\midrule\n"
 for r in V2["diagnostic_rsi"]:
     t += f"{r['zone']} & {r['n']} & {pc(r['prevu'], 2)} & {pc(r['reel'], 2)} & {r['part_achat']*100:.0f}\\,\\% \\\\\n"
-open(f"{ICI}/t_rsi.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_rsi.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
 
 LIVE = os.path.join(ICI, "..", "live", "etat_direct.json")
 if os.path.exists(LIVE):
-    TOUT = json.load(open(LIVE))
+    TOUT = json.load(open(LIVE, encoding="utf-8"))
     # Dates d'arrêt figées : le robot continue d'écrire dans live/, le rapport ne doit pas bouger avec lui.
     def jusqua(fin):
         e = dict(TOUT)
@@ -155,11 +155,11 @@ if os.path.exists(LIVE):
         if d["action"] != "RIEN":
             t += f"{pd.Timestamp(d['jour']):%d/%m/%Y} & {d['action'].lower()} & {d['prix']:.4f}".replace(".", ",") + \
                  f" & {motifs.get(d['raison'], d['raison'])} & {n0(d['valeur_apres'])} \\\\\n"
-    open(f"{ICI}/t_direct.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+    open(f"{ICI}/t_direct.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
     D = dict(debut=L["debut"][:10], fin=h.t.iloc[-1].strftime("%d/%m/%Y"), valeur=L["histo"][-1]["valeur"], bh=L["histo"][-1]["bh"],
              prix0=L["prix_depart"], prix=L["prix"], n_dec=len(L["decisions"]),
              n_achat=sum(d["signal"] == "ACHAT" for d in L["decisions"]))
-    json.dump(D, open(f"{ICI}/direct.json", "w"))
+    json.dump(D, open(f"{ICI}/direct.json", "w", encoding="utf-8"))
     print("direct", D)
 # --- bilan du premier mois en direct
 M = jusqua("2026-12-07T07:48")
@@ -180,7 +180,7 @@ t = "\\begin{tabular}{lrrr}\\toprule\n & Départ & 7 décembre & Variation \\\\\
 t += f"Agents (\\$) & {n0(10000)} & {n0(der.valeur)} & {pc(der.valeur/1e4-1)} \\\\\n"
 t += f"Buy and Hold (\\$) & {n0(10000)} & {n0(der.bh)} & {pc(der.bh/1e4-1)} \\\\\n"
 t += f"Prix du DOT (\\$) & {fr(M['prix_depart'],3)} & {fr(der.prix,3)} & {pc(der.prix/M['prix_depart']-1)} \\\\\n"
-open(f"{ICI}/t_bilan.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_bilan.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
 
 cl = {d["jour"]: d["cloture"] for d in M["decisions"]}
 couples = [(d["mu"], np.log(cl[k] / d["cloture"])) for d in M["decisions"]
@@ -192,14 +192,14 @@ t = "\\begin{tabular}{lrrr}\\toprule\nPrévision & MAE & RMSE & Bon sens \\\\\\m
 for nom, p_ in (("LSTM", mu), ("Prévision nulle", np.zeros_like(y)), ("Moyenne du train", np.full_like(y, moy))):
     sens = "--" if nom == "Prévision nulle" else f"{(np.sign(p_) == np.sign(y)).sum()} sur {len(y)}"
     t += f"{nom} & {fr(abs(p_-y).mean(),4)} & {fr(np.sqrt(((p_-y)**2).mean()),4)} & {sens} \\\\\n"
-open(f"{ICI}/t_prev_direct.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_prev_direct.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
 
 G = {(g["ensemble"], g["filtre"], g["coupe_circuit"]): g for g in V2["grille"]}
 t = "\\begin{tabular}{llrr}\\toprule\nFiltre & Coupe-circuit & Validation & Test \\\\\\midrule\n"
 for filtre in ("aucun", "MM20"):
     for cc in ("définitif (v1)", "réarmé après 10 j", "aucun"):
         t += f"{filtre} & {cc} & {pc(G[('val',filtre,cc)]['rendement'])} & {pc(G[('test',filtre,cc)]['rendement'])} \\\\\n"
-open(f"{ICI}/t_grille.tex", "w").write(t + "\\bottomrule\\end{tabular}\n")
+open(f"{ICI}/t_grille.tex", "w", encoding="utf-8").write(t + "\\bottomrule\\end{tabular}\n")
 
 delais = [(pd.Timestamp(d["execute_le"]) - (pd.Timestamp(d["jour"], tz="UTC") + pd.Timedelta(days=1))).total_seconds() / 3600
           for d in M["decisions"][1:]]

@@ -16,7 +16,7 @@ from agents import CONFIG, VERSION_2, RiskAgent, StrategyAgent, metrics, simulat
 ICI = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ICI, "outputs")
 base = dict(CONFIG)
-base.update(json.load(open(f"{OUT}/metrics.json"))["configuration"])
+base.update(json.load(open(f"{OUT}/metrics.json", encoding="utf-8"))["configuration"])
 base.update(filtre_tendance=None, pause_coupe_circuit=0)
 v2 = dict(base, **VERSION_2)
 
@@ -84,7 +84,7 @@ for e in ("val", "test"):
 res = dict(version_2=VERSION_2, periodes={e: [str(raw["Date"].iloc[jours[e][0]].date()), str(raw["Date"].iloc[jours[e][-1] + 1].date())] for e in jours},
            resume={e: {"v1": ligne(run(e, base)[1]), "v2": ligne(run(e, v2)[1]), "Buy and Hold": ligne(bh(e)[1])} for e in jours},
            grille=grille, diagnostic_rsi=diag, courbes=courbes)
-json.dump(res, open(f"{OUT}/v2.json", "w"), ensure_ascii=False, indent=1)
+json.dump(res, open(f"{OUT}/v2.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for e in jours:
     print(e, res["periodes"][e], {k: (v["valeur_finale"], round(v["rendement"] * 100, 1), round(v["drawdown"] * 100, 1), v["ordres"]) for k, v in res["resume"][e].items()})
 print(pd.DataFrame(grille).assign(rendement=lambda d: (d.rendement * 100).round(1), drawdown=lambda d: (d.drawdown * 100).round(1)).to_string(index=False))

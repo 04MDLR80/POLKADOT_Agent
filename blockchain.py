@@ -48,7 +48,14 @@ class Blockchain:
 
 
 def verify_chain(chain, difficulty=DIFFICULTY):
-    """Retourne (ok, message)."""
+    """Retourne (ok, message).
+
+    La suppression des derniers blocs ne se voit pas dans la chaîne elle-même : il faut comparer le hash
+    du dernier bloc à une valeur notée ailleurs (voir verify_chain.py).
+    """
+    difficulty = max(difficulty, DIFFICULTY)          # un fichier ne peut pas abaisser la preuve de travail exigée
+    if not chain or chain[0]["prev_hash"] != "0" * 64:
+        return False, "bloc d'origine absent ou invalide"
     for i, b in enumerate(chain):
         if b["index"] != i:
             return False, f"index incohérent au bloc {i}"

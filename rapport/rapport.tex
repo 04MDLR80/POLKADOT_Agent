@@ -188,7 +188,7 @@ plus simple à prévoir parce que le bruit d'un seul jour pèse moins. Nous avon
 
 Le découpage est chronologique : 60\,\% pour l'entraînement (1\,226 fenêtres), 15\,\% pour la validation (303) et 25\,\% pour le test (513).
 Le test couvre du 5 juin 2025 au 31 octobre 2026. Comme la cible regarde cinq jours devant, une fenêtre située juste avant une frontière contient en
-partie le futur de l'ensemble suivant. Nous retirons donc cinq fenêtres de chaque côté des frontières (purge). La moyenne et l'écart-type servant à
+partie le futur de l'ensemble suivant. Nous retirons donc les cinq dernières fenêtres de l'entraînement et de la validation, juste avant chaque frontière (purge). La moyenne et l'écart-type servant à
 normaliser les variables sont calculés sur l'entraînement seul, puis appliqués tels quels à la validation et au test.
 
 % ------------------------------------------------------------------ 4
@@ -275,7 +275,7 @@ sur l'entraînement).
 Chaque jour, chacun des quatre agents ajoute un bloc contenant sa décision et ses paramètres. Un bloc porte l'empreinte SHA-256 du bloc précédent,
 un compteur (nonce) choisi pour que sa propre empreinte commence par trois zéros (preuve de travail légère), et l'horodatage. Si quelqu'un modifie
 une décision passée, l'empreinte de ce bloc change, donc celle du suivant ne correspond plus, et ainsi de suite jusqu'au bout : la vérification
-détecte l'altération. Le registre de la période de test compte 2\,055 blocs et passe la vérification. Nous avons aussi essayé de le falsifier
+détecte l'altération. La suppression des derniers blocs, elle, ne se voit qu'en comparant le hash du dernier bloc à une valeur notée ailleurs. Le registre de la période de test compte 2\,055 blocs et passe la vérification. Nous avons aussi essayé de le falsifier
 à la main en modifiant des blocs : le contrôle l'a refusé chaque fois. Le fichier \texttt{ledger.json}
 et le script \texttt{verify\_chain.py} permettent à l'enseignant de refaire la vérification. Le dépôt est public, il a donc accès au registre en lecture. On y retrouve la date et
 l'heure, l'identifiant de l'agent, la prévision et le signal, l'action et la quantité, la valeur du portefeuille avant et après, ainsi que le
