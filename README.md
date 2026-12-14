@@ -8,7 +8,6 @@ quatre agents autonomes, moteur de portefeuille et registre blockchain.
 ```bash
 python3 main.py data/dot_usd_complet.csv   # LSTM + GRU, agents, simulation, blockchain (2 à 8 min selon la machine)
 python3 eda.py                             # analyse exploratoire, figures dans outputs/eda/
-python3 build_dashboard.py                 # génère outputs/dashboard.html
 python3 verify_chain.py outputs/ledger.json
 ```
 
@@ -24,7 +23,6 @@ Dépendances : `numpy`, `pandas`, `scipy`, `matplotlib` (aucun framework de Deep
 | `agents.py` | Agents Prévision / Stratégie / Risque / Exécution, simulation, métriques | 1 |
 | `blockchain.py`, `verify_chain.py` | Registre SHA-256 chaîné avec preuve de travail, vérification | 3 |
 | `main.py` | Orchestration, choix LSTM/GRU sur la validation, références, ablation, sensibilité, exports | 1 |
-| `dashboard_template.html`, `build_dashboard.py` | Tableau de bord (hors ligne) | 4 |
 | `data/dot_usd_complet.csv` | Données brutes Investing.com (pDOTn), 08/02/2021 → 04/11/2026 | 2 |
 | `outputs/base_donnees_preparee.csv` | Données + variables + cible + ensemble de chaque jour | 2 |
 | `outputs/ledger.json` | Registre blockchain à partager avec le professeur | 3 |
@@ -68,7 +66,7 @@ python live_agent.py --rejeu    # rejeu accéléré de la période de test avec 
 python live_agent.py --reset    # repartir de 10 000 $ en direct
 ```
 
-Sous Windows : double-cliquer sur `lancer_direct.bat` ou `lancer_rejeu.bat`.
+Sous Windows, le tableau de bord Streamlit se lance en double-cliquant sur `lancer_dashboard.bat`.
 
 - Le prix et la valeur du portefeuille sont mis à jour toutes les 15 s.
 - Les agents décident une fois par jour, à la clôture quotidienne (00:00 UTC), comme dans l'entraînement ;
