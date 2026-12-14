@@ -540,11 +540,11 @@ plus que du modèle. La prochaine étape est de juger la version 2 sur une péri
 
 \begin{itemize}
 \item Dépôt : \texttt{github.com/04MDLR80/POLKADOT\_Agent}.
-\item \texttt{python3 code/main.py data/dot\_usd\_complet.csv} : entraîne les réseaux et lance les simulations (environ 2 minutes).
-\item \texttt{python3 code/verify\_chain.py outputs/ledger.json} : vérifie le registre.
-\item \texttt{python3 code/analyse\_v2.py} : diagnostic et comparaison des versions 1 et 2 (\texttt{outputs/v2.json}).
+\item \texttt{python3 main.py data/dot\_usd\_complet.csv} : entraîne les réseaux et lance les simulations (environ 2 minutes).
+\item \texttt{python3 verify\_chain.py outputs/ledger.json} : vérifie le registre.
+\item \texttt{python3 analyse\_v2.py} : diagnostic et comparaison des versions 1 et 2 (\texttt{outputs/v2.json}).
 \item \texttt{streamlit run streamlit\_app.py} : tableau de bord.
-\item \texttt{python3 code/trade\_daily.py} : un passage des agents en direct (appelé par GitHub Actions).
+\item \texttt{python3 trade\_daily.py} : un passage des agents en direct (appelé par GitHub Actions).
 \item \texttt{python3 rapport/assets.py} puis \texttt{latexmk -xelatex rapport/rapport.tex} : régénère les figures, les tableaux et ce rapport.
 \end{itemize}
 
