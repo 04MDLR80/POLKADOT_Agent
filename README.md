@@ -6,14 +6,16 @@ quatre agents autonomes, moteur de portefeuille et registre blockchain.
 ## Lancer
 
 ```bash
-python3 main.py data/dot_usd_complet.csv   # LSTM + GRU, agents, simulation, blockchain (2 à 8 min selon la machine)
-python3 eda.py                             # analyse exploratoire, figures dans outputs/eda/
-python3 verify_chain.py outputs/ledger.json
+python3 code/main.py data/dot_usd_complet.csv   # LSTM + GRU, agents, simulation, blockchain (2 à 8 min selon la machine)
+python3 code/eda.py                             # analyse exploratoire, figures dans outputs/eda/
+python3 code/verify_chain.py outputs/ledger.json
 ```
 
 Dépendances : `numpy`, `pandas`, `scipy`, `matplotlib` (aucun framework de Deep Learning requis).
 
 ## Fichiers
+
+Les scripts sont dans `code/` et se lancent depuis la racine du projet.
 
 | Fichier | Rôle | Livrable |
 |---|---|---|
@@ -61,9 +63,9 @@ Le modèle entraîné (`outputs/modele_live.npz`) est rechargé par `live_agent.
 sur le prix réel de DOT/USD (API publique Kraken, sans compte ni clé). Aucun ordre réel n'est passé.
 
 ```bash
-python live_agent.py            # direct : tableau de bord sur http://localhost:8050
-python live_agent.py --rejeu    # rejeu accéléré de la période de test avec la version 2 (7 128,17 $)
-python live_agent.py --reset    # repartir de 10 000 $ en direct
+python code/live_agent.py            # direct : tableau de bord sur http://localhost:8050
+python code/live_agent.py --rejeu    # rejeu accéléré de la période de test avec la version 2 (7 128,17 $)
+python code/live_agent.py --reset    # repartir de 10 000 $ en direct
 ```
 
 Sous Windows, le tableau de bord Streamlit se lance en double-cliquant sur `lancer_dashboard.bat`.
@@ -92,7 +94,7 @@ Après deux semaines en direct, deux défauts sont apparus : le modèle donne un
 - **Filtre de tendance** : un achat n'est suivi que si la clôture est au-dessus de sa moyenne 20 jours.
 - **Coupe-circuit réarmable** : achats bloqués 10 jours après déclenchement, puis réarmement avec la valeur du moment comme référence.
 
-Choisie sur la validation (`python3 analyse_v2.py` → `outputs/v2.json`) :
+Choisie sur la validation (`python3 code/analyse_v2.py` → `outputs/v2.json`) :
 
 | | Validation (08/2024 → 05/2025) | Test (06/2025 → 10/2026) |
 |---|---|---|

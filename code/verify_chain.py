@@ -1,4 +1,4 @@
-"""Vérification autonome du registre : python3 verify_chain.py outputs/ledger.json [hash_attendu_du_dernier_bloc]"""
+"""Vérification autonome du registre : python3 code/verify_chain.py outputs/ledger.json [hash_attendu_du_dernier_bloc]"""
 import json
 import sys
 

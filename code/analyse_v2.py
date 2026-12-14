@@ -2,7 +2,7 @@
 
 Le choix de la v2 (filtre de tendance MM20 + coupe-circuit réarmable après 10 jours) est fait sur la VALIDATION ;
 le test n'est lu qu'après. Utilise les prévisions déjà calculées par main.py (outputs/predictions.csv).
-    python3 analyse_v2.py   ->  outputs/v2.json
+    python3 code/analyse_v2.py   ->  outputs/v2.json
 """
 import json
 import os
@@ -13,7 +13,7 @@ import pandas as pd
 import data_prep as dp
 from agents import CONFIG, VERSION_2, RiskAgent, StrategyAgent, metrics, simulate
 
-ICI = os.path.dirname(os.path.abspath(__file__))
+ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # racine du projet (parent de code/)
 OUT = os.path.join(ICI, "outputs")
 base = dict(CONFIG)
 base.update(json.load(open(f"{OUT}/metrics.json", encoding="utf-8"))["configuration"])

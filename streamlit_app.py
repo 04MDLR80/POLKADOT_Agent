@@ -16,7 +16,7 @@ import pandas as pd
 import streamlit as st
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, ICI)
+sys.path.insert(0, os.path.join(ICI, "code"))
 OUT = os.path.join(ICI, "outputs")
 
 # ------------------------------------------------------------------ design

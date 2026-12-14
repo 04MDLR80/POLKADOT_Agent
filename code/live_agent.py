@@ -1,8 +1,8 @@
 """Simulation EN DIRECT des agents sur DOT/USD (paper trading : aucun ordre réel).
 
-    python live_agent.py            # direct : prix réels Kraken, une décision par jour (clôture 00:00 UTC)
-    python live_agent.py --rejeu    # rejoue la période de test en accéléré (1 jour toutes les 0,5 s)
-    python live_agent.py --reset    # repart de 10 000 $ (efface l'état et le registre du direct)
+    python code/live_agent.py            # direct : prix réels Kraken, une décision par jour (clôture 00:00 UTC)
+    python code/live_agent.py --rejeu    # rejoue la période de test en accéléré (1 jour toutes les 0,5 s)
+    python code/live_agent.py --reset    # repart de 10 000 $ (efface l'état et le registre du direct)
 
 Le tableau de bord s'ouvre sur http://localhost:8050 et se met à jour toutes les 3 secondes.
 Arrêt : Ctrl+C. L'état est sauvegardé dans live/ et repris au prochain lancement.
@@ -33,7 +33,7 @@ from blockchain import Blockchain, verify_chain  # noqa: E402
 from data_prep import FEATURES, add_features, load_raw  # noqa: E402
 from gru_model import GRURegressor, LSTMRegressor  # noqa: E402
 
-ICI = os.path.dirname(os.path.abspath(__file__))
+ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # racine du projet (parent de code/)
 DOSSIER = os.path.join(ICI, "live")
 PORT = 8050
 POLL_S = 15
@@ -295,7 +295,7 @@ def boucle_rejeu(sim, stop, vitesse):
 
 # ----------------------------------------------------------------- serveur du tableau de bord
 def serveur(sim):
-    page = open(os.path.join(ICI, "live_dashboard.html"), encoding="utf-8").read()
+    page = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "live_dashboard.html"), encoding="utf-8").read()
 
     class H(BaseHTTPRequestHandler):
         def do_GET(self):

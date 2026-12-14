@@ -25,7 +25,7 @@ jobs:
           python-version: "3.11"
       - run: pip install numpy pandas
       - name: Passage des agents (paper trading)
-        run: python trade_daily.py
+        run: python code/trade_daily.py
       - name: Enregistrer l'état (déclenche la mise à jour du tableau de bord)
         run: |
           git config user.name "agents-bot"

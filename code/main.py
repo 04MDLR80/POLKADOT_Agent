@@ -1,6 +1,6 @@
 """Pipeline complet : données -> LSTM/GRU -> agents -> simulation -> blockchain -> métriques.
 
-Usage : python3 main.py [chemin_csv]
+Usage : python3 code/main.py [chemin_csv]
 Sorties dans outputs/ : base_donnees_preparee.csv, predictions.csv, transactions.csv,
 ledger.json, metrics.json, results.json (pour le tableau de bord).
 """
