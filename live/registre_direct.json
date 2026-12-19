@@ -2972,6 +2972,79 @@
    "prev_hash": "00099705a6d25970aae3b741d788584f463f4b9008e921a004699973514defb6",
    "nonce": 3638,
    "hash": "0006b49e6638023f9a74654ee33e29c6c1195d1a2c82e85e528eefd2e60f8f4d"
+  },
+  {
+   "index": 171,
+   "sim_time": "2026-12-18",
+   "utc_time": "2026-12-19T04:53:59+00:00",
+   "agent": "AGENT_1_PREVISION",
+   "data": {
+    "decision_sur_cloture": "2026-12-18",
+    "cloture": 0.5833,
+    "horizon_jours": 5,
+    "rendement_prevu_horizon": -0.046786,
+    "dispersion_ensemble": 0.018798
+   },
+   "prev_hash": "0006b49e6638023f9a74654ee33e29c6c1195d1a2c82e85e528eefd2e60f8f4d",
+   "nonce": 2704,
+   "hash": "000c91258ecc1ce605a9dedac8369702c5b7976a5f2d5bdf0167a97d1d6b97ab"
+  },
+  {
+   "index": 172,
+   "sim_time": "2026-12-18",
+   "utc_time": "2026-12-19T04:53:59+00:00",
+   "agent": "AGENT_2_STRATEGIE",
+   "data": {
+    "signal": "CONSERVATION",
+    "seuil_achat": 0.0062,
+    "seuil_vente": -0.0055771907604090015,
+    "cloture": 0.5833,
+    "mm20": 0.565835,
+    "filtre_tendance": false
+   },
+   "prev_hash": "000c91258ecc1ce605a9dedac8369702c5b7976a5f2d5bdf0167a97d1d6b97ab",
+   "nonce": 5333,
+   "hash": "000b2fe76dfd694b57c605ea0f1e26f538764adac0499df3a4b18ba0f80d3820"
+  },
+  {
+   "index": 173,
+   "sim_time": "2026-12-18",
+   "utc_time": "2026-12-19T04:53:59+00:00",
+   "agent": "AGENT_3_RISQUE",
+   "data": {
+    "decision": "RIEN",
+    "quantite": 0.0,
+    "raison": "conservation",
+    "plafond": 0.8,
+    "stop_loss": 0.1,
+    "coupe_circuit": {
+     "seuil": 0.85,
+     "reference": 8440.06,
+     "pause_restante": 0
+    }
+   },
+   "prev_hash": "000b2fe76dfd694b57c605ea0f1e26f538764adac0499df3a4b18ba0f80d3820",
+   "nonce": 1211,
+   "hash": "00017509b489e6952a11f5ffff7cc3e14254cbae5aed6699bf432f7312b89e28"
+  },
+  {
+   "index": 174,
+   "sim_time": "2026-12-19",
+   "utc_time": "2026-12-19T04:53:59+00:00",
+   "agent": "AGENT_4_EXECUTION",
+   "data": {
+    "action_simulee": "RIEN",
+    "quantite": 0.0,
+    "prix_execution": null,
+    "frais": 0.0,
+    "valeur_portefeuille_avant": 8440.0631,
+    "valeur_portefeuille_apres": 8440.0631,
+    "tresorerie": 8440.0631,
+    "unites_DOT": 0.0
+   },
+   "prev_hash": "00017509b489e6952a11f5ffff7cc3e14254cbae5aed6699bf432f7312b89e28",
+   "nonce": 2877,
+   "hash": "000ce2736519a720beade6c5ffc939d2a9c939307de4088547112f2074218234"
   }
  ]
 }
